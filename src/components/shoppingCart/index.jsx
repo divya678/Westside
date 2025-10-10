@@ -9,6 +9,7 @@ import useCartStore from "../../globalStore/cartStore";
 const ShoppingCart = () => {
   const navigate = useNavigate();
   const [quantities, setQuantities] = useState({});
+  const [btnDisable, setBtnDisbale] = useState(true);
 
   const breadcrumbItems = [
     { label: "HOME", link: "/" },
@@ -71,8 +72,25 @@ const ShoppingCart = () => {
       toast.error("Failed to update cart");
     } else {
       toast.success("Cart updated successfully");
+      setBtnDisbale(true)
+      fetchCart();
     }
   };
+
+  const removeFromCart = async (itemId) => {
+    const { error } = await supabase
+      .from('Cart')
+      .delete()
+      .eq('id', itemId);  // 'id' is the unique identifier for the item
+
+    if (error) {
+      toast.error('Error removing item from cart:' + error);
+    } else {
+      toast.success('Item successfully removed from cart');
+      fetchCart();
+    }
+  };
+
 
   return (
     <div>
@@ -103,7 +121,7 @@ const ShoppingCart = () => {
                       {cartData.map((item, index) => (
                         <tr key={index}>
                           <td className="product-thumbnail">
-                            <a href="shop-product-basic.html">
+                            <a href={`/product-details/${item?.product_id}`}>
                               <img
                                 src={item?.image[0]}
                                 className="img-fluid"
@@ -112,7 +130,7 @@ const ShoppingCart = () => {
                             </a>
                           </td>
                           <td className="product-name">
-                            <a href="shop-product-basic.html">
+                            <a href={`/product-details/${item?.product_id}`}>
                               {item?.product_name}
                             </a>
                             <span className="product-variation">
@@ -132,7 +150,7 @@ const ShoppingCart = () => {
                                     ? quantities[item.id]
                                     : item.quantity
                                 }
-                                onChange={(e) => handleInputChange(e, item.id)}
+                                onChange={(e) => { handleInputChange(e, item.id); setBtnDisbale(false) }}
                                 onBlur={() => {
                                   if (
                                     quantities[item.id] === "" ||
@@ -158,9 +176,9 @@ const ShoppingCart = () => {
                             </span>
                           </td>
                           <td className="product-remove">
-                            <a href="#">
+                            <button onClick={() => removeFromCart(item.id)}>
                               <i className="ion-android-close" />
-                            </a>
+                            </button>
                           </td>
                         </tr>
                       ))}
@@ -174,7 +192,7 @@ const ShoppingCart = () => {
                 <div className="cart-coupon-area pb-30">
                   <div className="row align-items-center">
                     <div className="col-lg-6 mb-md-30 mb-sm-30">
-                      <div className="lezada-form coupon-form">
+                      {/* <div className="lezada-form coupon-form">
                         <form action="#">
                           <div className="row">
                             <div className="col-md-7 mb-sm-10">
@@ -190,12 +208,13 @@ const ShoppingCart = () => {
                             </div>
                           </div>
                         </form>
-                      </div>
+                      </div> */}
                     </div>
                     <div className="col-lg-6 text-start text-lg-end">
                       <button
-                        className="lezada-button lezada-button--medium"
+                        className={btnDisable ? "lezada-button-disbaled lezada-button--medium" : "lezada-button lezada-button--medium"}
                         onClick={handleUpdateCart}
+                        disabled={btnDisable}
                       >
                         update cart
                       </button>

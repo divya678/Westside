@@ -1,25 +1,20 @@
 'use client'
-
-import { Fragment } from 'react'
 import {
     Dialog,
     DialogBackdrop,
     DialogPanel,
     DialogTitle,
 } from '@headlessui/react'
-import { ExclamationTriangleIcon } from '@heroicons/react/24/outline'
 
-
-
-const DialogBox =({
+const DialogBox = ({
     open,
     onClose,
     title,
-    description,
     confirmText = 'Confirm',
     cancelText = 'Cancel',
     onConfirm,
     children,
+    disabled
 }) => {
     return (
         <Dialog open={open} onClose={onClose} className="relative z-50">
@@ -34,45 +29,36 @@ const DialogBox =({
                         transition
                         className="relative transform overflow-hidden rounded-lg bg-white text-left shadow-xl transition-all data-closed:translate-y-4 data-closed:opacity-0 data-enter:duration-300 data-enter:ease-out data-leave:duration-200 data-leave:ease-in sm:my-8 sm:w-full sm:max-w-lg data-closed:sm:translate-y-0 data-closed:sm:scale-95"
                     >
-                        <div className="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
-                            <div className="sm:flex sm:items-start">
-                                <div className="mx-auto flex size-12 shrink-0 items-center justify-center rounded-full bg-red-100 sm:mx-0 sm:size-10">
+                        <div className="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4 inline">
+                            <button onClick={onClose} className="absolute top-[1rem] right-[1rem] text-gray-600 hover:text-gray-800 focus:outline-none transition-transform transform hover:scale-110 hover:translate-x-2 hover:translate-y-2">
+                                <svg className="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                                </svg>
+                            </button>
+                            <div className=" mt-3 text-center sm:mt-0 sm:ml-4">
+                                <DialogTitle
+                                    as="h3"
+                                    className=" font-semibold text-gray-900"
+                                >
+                                    {title}
+                                </DialogTitle>
 
-                                </div>
-                                <div className="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
-                                    <DialogTitle
-                                        as="h3"
-                                        className="text-base font-semibold text-gray-900"
-                                    >
-                                        {title}
-                                    </DialogTitle>
-                                    {description && (
-                                        <div className="mt-2">
-                                            <p className="text-sm text-gray-500">{description}</p>
-                                        </div>
-                                    )}
-                                    {children && <div className="mt-4">{children}</div>}
-                                </div>
+                                {children && <div className="mt-4">{children}</div>}
                             </div>
+
                         </div>
-                        <div className="bg-gray-50 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6">
+                        <div className=" px-4 py-4 sm:flex justify-center sm:px-6 gap-10">
                             {onConfirm && (
                                 <button
                                     type="button"
+                                    disabled={disabled}
                                     onClick={onConfirm}
-                                    className="inline-flex w-full justify-center rounded-md bg-red-600 px-3 py-2 text-sm font-semibold text-white shadow-xs hover:bg-red-500 sm:ml-3 sm:w-auto"
+                                    className={disabled ? "lezada-button-disbaled lezada-button--medium" : "lezada-button lezada-button--medium"}
                                 >
                                     {confirmText}
                                 </button>
                             )}
-                            <button
-                                type="button"
-                                data-autofocus
-                                onClick={onClose}
-                                className="mt-3 inline-flex w-full justify-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-xs ring-1 ring-gray-300 ring-inset hover:bg-gray-50 sm:mt-0 sm:w-auto"
-                            >
-                                {cancelText}
-                            </button>
+
                         </div>
                     </DialogPanel>
                 </div>

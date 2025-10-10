@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import useCartStore from "../../globalStore/cartStore";
+import { HashLoader } from "react-spinners";
 
 export const EmptyCart = () => {
   return (
@@ -35,7 +36,7 @@ const OffCanvasCart = () => {
     0
   );
 
-  if (loading) return <p>Loading...</p>;
+  // if (loading) return <HashLoader></HashLoader>;
 
   return (
     <div className="cart-overlay" id="cart-overlay">

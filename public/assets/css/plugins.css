@@ -4781,7 +4781,7 @@ Made by Hernán Sartorio
   -webkit-transform: translate3d(0, -10px, 0);
   transform: translate3d(0, -10px, 0);
 }
-body:not(.lg-from-hash) .lg-outer.lg-start-zoom .lg-object {
+/* body:not(.lg-from-hash) .lg-outer.lg-start-zoom .lg-object {
   -webkit-transform: scale3d(0.5, 0.5, 0.5);
   transform: scale3d(0.5, 0.5, 0.5);
   opacity: 0;
@@ -4797,15 +4797,15 @@ body:not(.lg-from-hash) .lg-outer.lg-start-zoom .lg-object {
   -moz-transform-origin: 50% 50%;
   -ms-transform-origin: 50% 50%;
   transform-origin: 50% 50%;
-}
-body:not(.lg-from-hash)
+} */
+/* body:not(.lg-from-hash)
   .lg-outer.lg-start-zoom
   .lg-item.lg-complete
   .lg-object {
   -webkit-transform: scale3d(1, 1, 1);
   transform: scale3d(1, 1, 1);
   opacity: 1;
-}
+} */
 .lg-outer .lg-thumb-outer {
   background-color: #0d0a0a;
   bottom: 0;
@@ -5551,7 +5551,7 @@ body:not(.lg-from-hash)
 =            09. Quick view           =
 =============================================*/
 
-body::after {
+/* body::after {
   position: fixed;
   top: 0;
   left: 0;
@@ -5566,7 +5566,7 @@ body::after {
   transition: opacity 0.3s 0s, visibility 0s 0.3s;
   content: "";
   z-index: 9999;
-}
+} */
 @media only screen and (min-width: 1024px) {
   body.overlay-layer::after {
     visibility: visible;

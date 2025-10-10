@@ -2,9 +2,18 @@ import { useEffect, useState } from "react";
 import { supabase } from "../../supabaseClient";
 import toast from "react-hot-toast";
 import DialogBox from "../common/dialogBox";
+import useCartStore from "../../globalStore/cartStore";
 
 const WishlistCard = ({ data }) => {
     const [selectVariant, setSelectVariant] = useState(false);
+    const [selectedProduct, setSelectedProduct] = useState()
+    const [disabled, setDisabled] = useState(true);
+    const [size, setSize] = useState("")
+    const [color, setColor] = useState("")
+
+    const { fetchCart } =
+        useCartStore();
+
 
     const handleMovetoCart = async (prod) => {
         setSelectVariant(true);
@@ -13,10 +22,8 @@ const WishlistCard = ({ data }) => {
             .select("*")
             .eq("id", prod)
             .single();
-        console.log(productData, "product")
+        setSelectedProduct(productData)
     }
-
-
     const handleAddToCart = async (productData) => {
         const {
             data: { user },
@@ -56,6 +63,7 @@ const WishlistCard = ({ data }) => {
                 toast.error("Failed to update cart");
             } else {
                 toast.success("Cart updated");
+                fetchCart();
             }
         } else {
             // Product not in cart → insert new
@@ -65,7 +73,7 @@ const WishlistCard = ({ data }) => {
                     product_id: productData?.product_id,
                     product_name: productData?.product_name,
                     image: productData?.image,
-                    variation: productData?.variation || "",
+                    variation: `size: ${size} color: ${color}` || "",
                     price: productData?.price,
                     quantity: 1,
                     total: 1 * productData?.price
@@ -81,8 +89,21 @@ const WishlistCard = ({ data }) => {
         }
     };
 
+    const handleClose = () => {
+        setSelectVariant(false)
+        setSize("");
+        setColor("");
+        setDisabled(true)
+    }
+
+    useEffect(() => {
+        if (size && color) {
+            setDisabled(false)
+        }
+    }, [size, color])
+
     return (
-        <div className="col-12 col-lg-3 col-md-6 col-sm-6 mb-45 min-h-screen flex items-center justify-center bg-gray-100">
+        <div className="col-12 col-lg-3 col-md-6 col-sm-6 flex justify-center">
             <div
                 className={`single-product$`}
             >
@@ -120,7 +141,7 @@ const WishlistCard = ({ data }) => {
                 </div>
 
                 {/* Product Content */}
-                <div className="single-product__content">
+                <div className="single-product__content flex flex-column">
                     <div className="title">
                         <h3>
                             <a href="shop-product-basic.html">{data?.product_name}</a>
@@ -144,19 +165,62 @@ const WishlistCard = ({ data }) => {
                     </>
                     <DialogBox
                         open={selectVariant}
-                        onClose={() => setSelectVariant(false)}
-                        title={`Move "${data?.product_name}" to cart?`}
-                        description={`Are you sure you want to move this item to your cart?`}
+                        onClose={handleClose}
+                        title={`Select the variant`}
                         confirmText="Move to Cart"
                         cancelText="Cancel"
+                        disabled={disabled}
                         onConfirm={() => {
                             handleAddToCart(data);
                             setSelectVariant(false);
                         }}
                     >
-                    <div></div>
-                    </DialogBox>
+                        {selectedProduct?.sizes &&
+                            <ul className="single-filter-widget--list single-filter-widget--list--color font-semibold">
+                                Sizes :  {selectedProduct?.sizes?.map((size, index) => (
+                                    <li
+                                        key={index}
+                                        className="mb-0 pt-0 pb-0 mr-10"
+                                    >
+                                        <button
+                                            onClick={() => setSize(size)}
+                                        >
+                                            {size}
 
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
+                        }
+                        {selectedProduct?.colors &&
+                            <ul className="single-filter-widget--list single-filter-widget--list--color font-semibold">
+                                Colors :  {selectedProduct?.colors?.map((color, index) => (
+                                    <li
+                                        key={index}
+                                        className="mb-0 pt-0 pb-0 mr-10"
+                                    >
+                                        <button
+                                            onClick={() => setColor(color)}
+                                        >
+                                            <span
+                                                className={`color-picker ${color.toLowerCase()}`}
+                                            />
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
+                        }
+                        <div>
+                            <span>
+                                {size && <span className="font-bold">Size: </span>}
+                                <span className="font-normal">{size}</span>
+                            </span>
+                            <span>
+                                {color && <span className=" ml-4 font-bold">Color: </span>}
+                                <span className="font-normal">{color}</span>
+                            </span>
+                        </div>
+                    </DialogBox>
                 </div>
             </div>
         </div>

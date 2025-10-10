@@ -4,11 +4,18 @@ import Breadcrumb from "../productListing/breadcrumb";
 import ProductTabs from "./productAdditionainfo";
 import { supabase } from "../../supabaseClient";
 import toast from "react-hot-toast";
+import useCartStore from "../../globalStore/cartStore";
 
 export default function ProductDetails() {
   //states
   const [product, setProduct] = useState([]);
   const [quantity, setquantity] = useState(1);
+  const [selectedSize, setSize] = useState("")
+  const [selectedColor, setColor] = useState("")
+  const [btnDisable, setBtnDisable] = useState(false);
+
+  const { cartData, fetchCart } =
+    useCartStore();
 
   const breadcrumbItems = [
     { label: "HOME", link: "/" },
@@ -83,7 +90,7 @@ export default function ProductDetails() {
           product_id: id,
           product_name: product?.name,
           image: product?.images,
-          variation: product?.variation || "",
+          variation: selectedSize && selectedColor && `size: ${selectedSize} color: ${selectedColor}` || "",
           price: product?.price,
           quantity: quantity,
           total: quantity * product?.price
@@ -95,6 +102,7 @@ export default function ProductDetails() {
         toast.error("Error adding to cart");
       } else {
         toast.success("Added to cart");
+        fetchCart();
       }
     }
   };
@@ -281,7 +289,28 @@ export default function ProductDetails() {
                         <div className="shop-product__block__value">
                           <div className="shop-product-size-list">
                             <span className="single-size">
-                              {product?.sizes?.join(" ")}
+                              {/* {product?.sizes?.join(" ")} */}
+                              {product?.sizes &&
+                                <ul className="single-filter-widget--list single-filter-widget--list--color font-semibold">
+                                  {product?.sizes?.map((size, index) => (
+                                    <li
+                                      key={index}
+                                      className="mb-0 pt-0 pb-0 mr-10"
+                                    >
+                                      <button
+                                        onClick={() => setSize(size)}
+                                      >
+                                        <span
+                                          className={`inline-block w-6 h-6 rounded-full 
+    ${selectedSize === size ? 'border-2 ring-2 ring-offset-2 ring-black' : ''}`}
+                                        >
+                                          {size}
+                                        </span>
+                                      </button>
+                                    </li>
+                                  ))}
+                                </ul>
+                              }
                             </span>
                           </div>
                         </div>
@@ -295,21 +324,26 @@ export default function ProductDetails() {
                         <div className="shop-product__block__value">
                           <div className="shop-product-color-list">
                             <ul className="single-filter-widget--list single-filter-widget--list--color">
-                              {product?.colors?.map((color, index) => (
-                                <li
-                                  key={index}
-                                  className="mb-0 pt-0 pb-0 mr-10"
-                                >
-                                  <a
-                                    href="#"
-                                    className={index === 0 ? "active" : ""}
-                                  >
-                                    <span
-                                      className={`color-picker ${color.toLowerCase()}`}
-                                    />
-                                  </a>
-                                </li>
-                              ))}
+                              {product?.colors &&
+                                <ul className="single-filter-widget--list single-filter-widget--list--color font-semibold">
+                                  {product?.colors?.map((color, index) => (
+                                    <li
+                                      key={index}
+                                      className="mb-0 pt-0 pb-0 mr-10"
+                                    >
+                                      <button
+                                        onClick={() => setColor(color)}
+                                      >
+                                        <span
+                                          // className={`color-picker ${color.toLowerCase()}`}
+                                          className={`color-picker ${color.toLowerCase()} inline-block w-6 h-6 rounded-full border-2
+            ${selectedColor === color ? ' ring-2 ring-offset-2 ring-black' : 'border-gray-300'}`}
+                                        />
+                                      </button>
+                                    </li>
+                                  ))}
+                                </ul>
+                              }
                             </ul>
                           </div>
                         </div>
@@ -450,6 +484,6 @@ export default function ProductDetails() {
           </div>
         </div>
       </div>
-    </div>
+    </div >
   );
 }

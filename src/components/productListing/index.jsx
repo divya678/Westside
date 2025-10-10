@@ -4,6 +4,7 @@ import ShopHeader from "./shopheader";
 import Sidebar from "./sidebar";
 import ProductCard from "./productcontainer";
 import { supabase } from "../../supabaseClient";
+import { HashLoader } from "react-spinners";
 
 export default function ProductListing() {
   const breadcrumbItems = [
@@ -12,17 +13,25 @@ export default function ProductListing() {
   ];
   const [productData, setProductData] = useState([]);
 
-  const fetchProducts = async () => {
-    const { data, error } = await supabase.from("Products").select("*");
-    setProductData(data);
-    if (error) {
-      throw error;
-    }
-    return data;
-  };
+  const [loading, setLoading] = useState(true);
+
   useEffect(() => {
-    fetchProducts();
+    const fetchData = async () => {
+      setLoading(true); // Start loading
+      const { data, error } = await supabase.from("Products").select("*");
+
+      if (error) {
+        console.error("Error fetching products:", error);
+      } else {
+        setProductData(data);
+      }
+
+      setLoading(false); // Done loading
+    };
+
+    fetchData();
   }, []);
+
 
   const [viewType, setViewType] = React.useState("grid");
   return (
@@ -360,13 +369,14 @@ export default function ProductListing() {
                 </div>
                 <div className="col-lg-9 order-1 order-lg-2 mb-md-80 mb-sm-80">
                   <div className="row product-isotope shop-product-wrap four-column">
-                    {productData?.map((product, index) => (
-                      <ProductCard
-                        data={product}
-                        key={index}
-                        viewType={viewType}
-                      />
-                    ))}
+                    {loading ? <div className='flex items-center justify-center my-[20%] mx-auto '><HashLoader color="#fce6ff" size={60} /></div> :
+                      productData?.map((product, index) => (
+                        <ProductCard
+                          data={product}
+                          key={index}
+                          viewType={viewType}
+                        />
+                      ))}
                   </div>
                   <div className="row">
                     <div className="col-lg-12 text-center mt-30">

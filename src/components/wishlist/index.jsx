@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Breadcrumb from "../productListing/breadcrumb";
-import { supabase } from "../../supabaseClient";
-import toast from "react-hot-toast";
+import {HashLoader} from "react-spinners"; 
 // import  Wishlist  from "./wishlistCanvas";
 import { EmptyCart } from "../shoppingCart/cartCanvas";
 import useWishlistStore from "../../globalStore/wishlistStore";
@@ -27,6 +26,7 @@ const Wishlist = () => {
   
 
   return (
+    // wishlistData ?
     <div>
       {/*=======  breadcrumb area =======*/}
       <Breadcrumb title="Shop" items={breadcrumbItems} />
@@ -37,7 +37,7 @@ const Wishlist = () => {
           {wishlistData?.length > 0 ? (
             <div className="row">
               {/* Cart Table */}
-              <div className="wish-container">
+              <div className="wish-container flex gap-16">
                 {wishlistData?.map((item, index) => (
                   <WishlistCard
                     data={item}
@@ -52,7 +52,8 @@ const Wishlist = () => {
         </div>
       </div>
       {/*=====  End of cart page content  ======*/}
-    </div>
+    </div> 
+    // <HashLoader color="#f4cffd" />
   );
 };
 

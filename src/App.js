@@ -21,6 +21,7 @@ import { useSessionContext } from '@supabase/auth-helpers-react';
 import OrderConfirmation from './components/orderConfirmation';
 import OrderHistory from './components/orderHistory';
 import Wishlist from './components/wishlist';
+import { HashLoader } from 'react-spinners';
 
 
 function App() {
@@ -35,7 +36,7 @@ function App() {
     const session = useSession();
     // Session undefined means loading
     if (isLoading) {
-      return <div>Loading...</div>; // Or your loader component
+      return <div className='flex items-center justify-center my-[20%] mx-auto '><HashLoader color="#fce6ff" size={60}  /></div>; // Or your loader component
     }
 
     if (!session || !session.user) {
@@ -89,7 +90,7 @@ function App() {
         <Routes>
           {/* Public */}
           <Route path="/" element={<DisplayPage />} />
-          <Route path="/home" element={scriptsLoaded ? <HomePage /> : <div>Loading...</div>} />
+          <Route path="/home" element={scriptsLoaded ? <HomePage /> : <HashLoader color="#f4cffd" />} />
           <Route path="/login" element={session?.user ? <Navigate to="/myaccount" /> : <CustomerLogin />} />
           <Route path="/register" element={session?.user ? <Navigate to="/myaccount" /> : <CustomerLogin />} />
           <Route path="/products" element={<ProductListing />} />
@@ -104,7 +105,7 @@ function App() {
               </ProtectedRoute>
             }
           />
-             <Route
+          <Route
             path="/wishlist"
             element={
               <ProtectedRoute>
@@ -137,7 +138,7 @@ function App() {
               </ProtectedRoute>
             }
           />
-           <Route
+          <Route
             path="/order-history/:id"
             element={
               <ProtectedRoute>
